@@ -10,16 +10,22 @@ The old Japanese calendar splits the year into 24 solar terms, and each of those
 
 ## Install
 
-**macOS 13 or later**, Apple Silicon or Intel:
+**macOS 13 or later**, Apple Silicon or Intel, in Terminal:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/binaryofbaaj/kisetsu/main/install.sh | sh
 kisetsu
 ```
 
-**From source:** `git clone https://github.com/binaryofbaaj/kisetsu && cd kisetsu && make install`
+**Windows 10 or 11**, in PowerShell or Windows Terminal:
 
-**Uninstall:** `rm ~/.local/bin/kisetsu`
+```powershell
+irm https://raw.githubusercontent.com/binaryofbaaj/kisetsu/main/install.ps1 | iex
+```
+
+**From source:** `git clone https://github.com/binaryofbaaj/kisetsu && cd kisetsu && make install` (on Windows, with [Swift](https://www.swift.org/install/windows/) installed: `.\build.ps1`)
+
+**Uninstall:** `rm ~/.local/bin/kisetsu` (on Windows: `Remove-Item -Recurse $env:LOCALAPPDATA\Programs\kisetsu`)
 
 ## Use
 
@@ -52,4 +58,5 @@ The names follow the list used in Japan today, from the Meiji-era almanac, which
 make            # .build/kisetsu
 make install    # ~/.local/bin/kisetsu
 make dist       # universal release package: dist/kisetsu-macos.tar.gz
+.\build.ps1 -Package   # Windows release package: dist\kisetsu-windows-x64.zip
 ```

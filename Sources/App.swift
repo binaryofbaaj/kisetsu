@@ -89,6 +89,7 @@ private func compose(w: Int, h: Int, k: Int, date: Date, now: Date, browsing: Bo
     """
 
     static func main() {
+        Console.setup()
         var args = Array(CommandLine.arguments.dropFirst())
         if args.contains("--help") || args.contains("-h") { print(usage); return }
         func take(_ flag: String) -> String? {
@@ -135,9 +136,9 @@ private func compose(w: Int, h: Int, k: Int, date: Date, now: Date, browsing: Bo
         }
 
         let env = ProcessInfo.processInfo.environment
-        let tty = isatty(STDOUT_FILENO) == 1
+        let tty = Console.stdoutIsTTY
         let color = env["NO_COLOR"] == nil && (tty || env["FORCE_COLOR"] != nil)
-        if once || !tty || isatty(STDIN_FILENO) != 1 {
+        if once || !tty || !Console.stdinIsTTY {
             var (w, h) = tty ? terminalSize() : (100, 32)
             if let c = env["COLUMNS"].flatMap(Int.init), let l = env["LINES"].flatMap(Int.init) { (w, h) = (c, l) }
             let shown = browsing ? Calendar72.start(of: k, near: monthFor(k, near: date)).addingTimeInterval(2.5 * 86400) : date
@@ -145,9 +146,7 @@ private func compose(w: Int, h: Int, k: Int, date: Date, now: Date, browsing: Bo
             return
         }
 
-        signal(SIGINT) { _ in quitFlag = 1 }
-        signal(SIGTERM) { _ in quitFlag = 1 }
-        signal(SIGHUP) { _ in quitFlag = 1 }
+        Console.onQuit { _ in quitFlag = 1 }
         let terminal = Terminal()
         terminal.open()
         defer { terminal.close() }
@@ -173,7 +172,7 @@ private func compose(w: Int, h: Int, k: Int, date: Date, now: Date, browsing: Bo
             size = s
             write(clear + "\u{1b}[H" + compose(w: s.0, h: s.1, k: k, date: shown, now: now, browsing: browsing,
                                                t: now.timeIntervalSince(began), live: true).render(color: color))
-            usleep(90_000)
+            Console.sleep(90_000)
         }
     }
 
